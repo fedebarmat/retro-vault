@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>RETRO VAULT — Mi Colección</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#101010;--bg2:#141414;--bg3:#1c1c1c;
+  --border:rgba(255,255,255,0.07);--borderh:rgba(255,255,255,0.18);
+  --text:#e2e2e2;--muted:#555;--muted2:#2a2a2a;
+  --accent:#c8f542;--accentd:#101010;
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Space Mono',monospace;}
+body{display:flex;flex-direction:column;}
+
+/* NAV */
+nav{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:40px 40px 13px;border-bottom:0.5px solid var(--border);
+  background:var(--bg);z-index:10;position:relative;
+}
+.nav-left{display:flex;gap:6px;align-items:center;}
+.nav-c{
+  font-size:12px;letter-spacing:0;color:var(--muted);
+  font-family:'Space Mono',monospace;
+  position:absolute;
+  left:0;right:0;
+  text-align:center;
+  pointer-events:none;
+  line-height:1;
+}
+.nbtn{
+  background:transparent;border:0.5px solid var(--borderh);color:var(--text);
+  font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.08em;
+  padding:6px 13px;cursor:pointer;border-radius:0;transition:background .12s;
+}
+.nbtn:hover,.nbtn.act{background:var(--bg3);}
+
+/* STATS - oculto */
+.stats-bar{display:none;}
+
+/* DROPDOWN CONSOLAS */
+.dropdown-wrap{position:relative;}
+.dropdown-menu{
+  display:none;position:absolute;top:calc(100% + 6px);left:0;
+  background:#1a1a1a;border:0.5px solid rgba(255,255,255,0.18);
+  border-radius:0;overflow:hidden;z-index:50;min-width:180px;
+  flex-direction:column;
+}
+.dropdown-menu.open{display:flex;}
+.dropdown-item{
+  background:transparent;border:none;border-bottom:0.5px solid rgba(255,255,255,0.06);
+  color:rgba(255,255,255,0.7);font-family:'Space Mono',monospace;
+  font-size:9px;letter-spacing:.08em;padding:10px 16px;
+  cursor:pointer;text-align:left;transition:background .12s;
+  white-space:nowrap;
+}
+.dropdown-item:last-child{border-bottom:none;}
+.dropdown-item:hover{background:rgba(255,255,255,.06);color:#fff;}
+.dropdown-item.active{background:rgba(255,255,255,.1);color:#fff;}
+
+/* HOME */
+#home{padding:28px 40px;overflow-y:auto;}
+.console-section{margin-bottom:88px;}
+.console-label{
+  font-size:12px;letter-spacing:.08em;color:var(--muted);
+  margin-bottom:24px;text-transform:uppercase;padding-left:0;
+}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(6,1fr);
+  gap:2.5rem;
+}
+
+/* CARDS */
+.card{
+  background:radial-gradient(ellipse at 50% 45%, #2a2a2a 0%, #141414 60%, #0e0e0e 100%);
+  border:none;
+  outline:0.5px solid #555555;
+  outline-offset:-1px;
+  border-radius:0;overflow:hidden;cursor:pointer;
+  transition:outline-color .15s,transform .15s;
+  position:relative;
+  display:flex;flex-direction:column;
+  width:240px;
+}
+.card:hover{
+  outline-color:rgba(255,255,255,0.55);
+  transform:translateY(-2px);
+}
+.card-art{
+  width:240px;
+  height:240px;
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;flex-shrink:0;
+  padding:0;
+}
+.card-art svg{width:100%;height:100%;display:block;}
+.card-art img{width:100%;height:100%;object-fit:cover;display:block;}
+.card-meta{
+  width:240px;
+  height:35px;
+  padding:0 14px;
+  border-top:0.5px solid #555555;
+  display:flex;justify-content:space-between;align-items:center;
+  flex-shrink:0;
+  background:transparent;
+}
+
+/* CARDS — estilo referencia */
+.card{
+  background:radial-gradient(ellipse at 50% 45%, #2a2a2a 0%, #141414 60%, #0e0e0e 100%);
+  border:0.5px solid rgba(255,255,255,0.12);
+  border-radius:0;overflow:hidden;cursor:pointer;
+  transition:border-color .15s,transform .15s;
+  position:relative;
+  display:flex;flex-direction:column;
+}
+.card:hover{
+  border-color:rgba(255,255,255,0.35);
+  transform:translateY(-2px);
+}
+.card-art{
+  width:100%;
+  aspect-ratio:1/1;
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;flex-shrink:0;
+  padding:0;
+}
+.card-art svg{width:100%;height:100%;display:block;}
+.card-art img{width:100%;height:100%;object-fit:cover;display:block;}
+.card-meta{
+  padding:7px 14px 8px;
+  border-top:0.5px solid rgba(255,255,255,0.1);
+  display:flex;justify-content:space-between;align-items:center;
+  flex-shrink:0;
+  background:transparent;
+}
+.card-id{font-size:11px;color:#ccc;letter-spacing:.08em;}
+.card-name{font-size:11px;color:#888;letter-spacing:.08em;text-transform:uppercase;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:65%;font-weight:700;}
+.badge{display:inline-block;font-size:7px;letter-spacing:.08em;padding:2px 7px;border-radius:2px;}
+.have{background:rgba(200,245,66,.1);color:var(--accent);border:0.5px solid rgba(200,245,66,.25);}
+.nothave{background:rgba(255,255,255,.04);color:var(--muted);border:0.5px solid var(--border);}
+.done-dot{
+  position:absolute;top:10px;right:10px;width:6px;height:6px;
+  border-radius:50%;background:rgba(255,255,255,0.6);
+}
+.card-have-badge{
+  position:absolute;top:10px;left:10px;
+  font-size:7px;letter-spacing:.08em;padding:3px 8px;border-radius:3px;
+}
+.add-card{
+  background:radial-gradient(ellipse at 50% 45%, #1e1e1e 0%, #111 60%, #0e0e0e 100%);
+  border:0.5px dashed #555555;
+  border-radius:0;width:240px;height:275px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;cursor:pointer;
+  transition:border-color .13s;gap:8px;
+}
+.add-card:hover{border-color:rgba(255,255,255,0.55);}
+.add-card span{font-size:26px;color:rgba(255,255,255,0.2);line-height:1;}
+.add-card small{font-size:7px;color:rgba(255,255,255,0.2);letter-spacing:.08em;}
+
+/* DETAIL */
+#detail{display:none;flex-direction:column;height:100vh;background:var(--bg);overflow:hidden;}
+.det-top-nav{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:40px 40px 13px;
+}
+.det-title-center{
+  position:absolute;left:50%;transform:translateX(-50%);
+  font-size:12px;letter-spacing:.08em;color:var(--muted);
+  font-family:'Space Mono',monospace;
+}
+.det-canvas{
+  flex:1;
+  display:flex;align-items:center;justify-content:center;
+  padding:13px 40px 13px;
+  position:relative;
+  overflow:hidden;
+}
+.det-art-wrap{
+  background:#111;
+  border:0.5px solid rgba(255,255,255,0.08);
+  border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  width:100%;
+  height:100%;
+  overflow:hidden;
+  position:relative;
+  flex-shrink:0;
+}
+.det-art-wrap svg{width:40%;height:40%;}
+.det-art-wrap img{width:100%;height:100%;object-fit:cover;border-radius:0;display:block;}
+.det-arrow{
+  position:fixed;top:50%;transform:translateY(-50%);
+  background:transparent;border:0.5px solid rgba(255,255,255,0.15);
+  color:var(--text);font-family:'Space Mono',monospace;font-size:10px;
+  width:28px;height:28px;border-radius:3px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:border-color .13s,background .13s;
+  z-index:5;
+}
+.det-arrow:hover{border-color:rgba(255,255,255,0.4);background:rgba(255,255,255,.04);}
+.det-arrow.left{left:40px;}
+.det-arrow.right{right:40px;}
+.det-bottombar{
+  padding:13px 40px 40px;
+  border-top:0.5px solid rgba(255,255,255,0.08);
+  display:flex;align-items:center;justify-content:center;
+  gap:6px;flex-wrap:wrap;
+}
+.dbar-group{
+  display:flex;align-items:center;gap:0;
+}
+.dbar-label{
+  background:transparent;
+  border:0.5px solid rgba(255,255,255,0.18);
+  color:rgba(255,255,255,0.5);
+  font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.08em;
+  padding:7px 13px;border-radius:3px 0 0 3px;
+  white-space:nowrap;
+}
+.dbar-val{
+  background:rgba(255,255,255,.04);
+  border:0.5px solid rgba(255,255,255,0.18);border-left:none;
+  color:rgba(255,255,255,0.85);
+  font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.08em;
+  padding:7px 13px;border-radius:0 3px 3px 0;
+  white-space:nowrap;min-width:40px;text-align:center;
+}
+.dbar-sep{width:16px;}
+.cond-group{display:flex;gap:0;}
+.cond-btn{
+  background:transparent;
+  border:0.5px solid rgba(255,255,255,0.15);border-right:none;
+  color:rgba(255,255,255,0.35);
+  font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.08em;
+  padding:7px 11px;cursor:pointer;transition:background .12s,color .12s;
+  white-space:nowrap;
+}
+.cond-btn:hover{color:rgba(255,255,255,.7);background:rgba(255,255,255,.03);}
+.cond-btn.active{background:rgba(255,255,255,.1);color:#fff;}
+.dbar-actions{display:flex;gap:6px;margin-left:6px;}
+.dbar-act{
+  background:transparent;border:0.5px solid rgba(255,255,255,0.18);
+  color:rgba(255,255,255,0.7);
+  font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.1em;
+  padding:7px 14px;border-radius:3px;cursor:pointer;transition:background .12s;
+  white-space:nowrap;
+}
+.dbar-act:hover{background:rgba(255,255,255,.06);}
+.dbar-act.save{background:rgba(255,255,255,.08);color:#fff;}
+.dbar-act.del{color:rgba(220,80,80,.7);border-color:rgba(220,80,80,.25);}
+.dbar-act.del:hover{background:rgba(220,50,50,.07);}
+.det-game-title{
+  font-size:12px;letter-spacing:.08em;color:rgba(255,255,255,0.5);
+  text-align:center;padding:2px 0 4px;text-transform:uppercase;
+}
+
+/* MODAL */
+.modal-overlay{
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);
+  z-index:100;align-items:center;justify-content:center;
+}
+.modal-overlay.open{display:flex;}
+.modal{
+  background:var(--bg2);border:0.5px solid var(--borderh);
+  border-radius:8px;padding:26px;width:340px;
+  display:flex;flex-direction:column;gap:13px;
+}
+.modal-title{font-size:9px;letter-spacing:.08em;color:var(--muted);margin-bottom:2px;}
+.finput{
+  background:var(--bg3);border:0.5px solid var(--border);color:var(--text);
+  font-family:'Space Mono',monospace;font-size:10px;
+  padding:9px 11px;border-radius:3px;width:100%;
+  transition:border-color .12s;
+}
+.finput:focus{outline:none;border-color:var(--borderh);}
+select.finput option{background:var(--bg3);}
+.modal-btns{display:flex;gap:8px;justify-content:flex-end;margin-top:4px;}
+
+/* Upload foto */
+.photo-upload-area{
+  border:0.5px dashed var(--borderh);border-radius:4px;
+  padding:0;cursor:pointer;transition:border-color .13s,background .13s;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:130px;position:relative;overflow:hidden;background:var(--bg3);
+}
+.photo-upload-area:hover{border-color:var(--accent);background:rgba(200,245,66,.03);}
+.photo-upload-area input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.photo-placeholder{display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;}
+.photo-placeholder-icon{font-size:28px;color:var(--muted2);}
+.photo-placeholder-text{font-size:8px;color:var(--muted);letter-spacing:.08em;}
+.photo-placeholder-sub{font-size:7px;color:var(--muted2);letter-spacing:.08em;}
+.photo-preview{width:100%;height:130px;object-fit:cover;display:none;}
+.photo-clear{
+  position:absolute;top:6px;right:6px;background:rgba(0,0,0,.7);
+  border:0.5px solid var(--borderh);color:var(--text);
+  font-family:'Space Mono',monospace;font-size:7px;letter-spacing:.08em;
+  padding:3px 7px;border-radius:2px;cursor:pointer;display:none;z-index:2;
+}
+.photo-clear:hover{background:rgba(0,0,0,.9);}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--muted2);border-radius:2px;}
+
+/* MODAL INFO */
+.info-modal{
+  background:#101010;
+  border:0.5px solid rgba(255,255,255,0.55);
+  border-radius:0;
+  padding:32px 36px 36px;
+  width:min(600px,90vw);
+  max-height:82vh;
+  overflow-y:auto;
+  display:flex;flex-direction:column;gap:0;
+  position:relative;
+}
+.info-modal-header{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:28px;
+}
+.info-modal-title{
+  font-size:11px;letter-spacing:.08em;color:#fff;
+  font-family:'Space Mono',monospace;font-weight:400;
+}
+.info-close{
+  background:transparent;border:none;color:rgba(255,255,255,0.6);
+  font-size:15px;cursor:pointer;padding:0;line-height:1;
+  transition:color .13s;font-family:'Space Mono',monospace;
+}
+.info-close:hover{color:#fff;}
+.info-modal-body{display:flex;flex-direction:column;gap:0;}
+.info-paragraph{
+  font-family:'Space Mono',monospace;
+  font-size:12px;
+  color:#fff;
+  line-height:19px;
+  letter-spacing:.01em;
+  margin-bottom:22px;
+}
+.info-paragraph:last-child{margin-bottom:0;}
+.info-paragraph strong{color:#fff;font-weight:700;}
+.info-paragraph a{color:#fff;text-decoration:underline;text-underline-offset:3px;}
+.info-console-block{
+  font-family:'Space Mono',monospace;
+  font-size:12px;
+  color:#fff;
+  line-height:19px;
+  letter-spacing:.01em;
+  margin-bottom:22px;
+}
+.info-console-block span{color:rgba(255,255,255,0.4);}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-left">
+    <button class="nbtn" onclick="filterConsole(null)">COLECCIÓN</button>
+    <div class="dropdown-wrap">
+      <button class="nbtn" id="btn-consolas" onclick="toggleDropdown()">CONSOLAS</button>
+      <div class="dropdown-menu" id="console-dropdown">
+        <button class="dropdown-item" id="di-ALL" onclick="filterConsole(null)">TODAS LAS CONSOLAS</button>
+        <button class="dropdown-item" id="di-GB" onclick="filterConsole('GB')">GAME BOY</button>
+        <button class="dropdown-item" id="di-NES" onclick="filterConsole('NES')">NES / FAMICOM</button>
+        <button class="dropdown-item" id="di-SNES" onclick="filterConsole('SNES')">SUPER NINTENDO</button>
+        <button class="dropdown-item" id="di-DREAMCAST" onclick="filterConsole('DREAMCAST')">SEGA DREAMCAST</button>
+        <button class="dropdown-item" id="di-GENESIS" onclick="filterConsole('GENESIS')">SEGA GENESIS</button>
+        <button class="dropdown-item" id="di-N64" onclick="filterConsole('N64')">NINTENDO 64</button>
+        <button class="dropdown-item" id="di-GCN" onclick="filterConsole('GCN')">NINTENDO GAMECUBE</button>
+      </div>
+    </div>
+  </div>
+  <span class="nav-c">ARCHIVE</span>
+  <div class="nav-left">
+    <button class="nbtn" onclick="openModal(null)" style="min-width:36px;text-align:center;">+</button>
+    <button class="nbtn" onclick="showInfo()">INFO</button>
+  </div>
+</nav>
+
+<div class="stats-bar" id="stats-bar"></div>
+
+<div id="home">
+  <div id="sections"></div>
+</div>
+
+<div id="detail">
+  <div class="det-top-nav" style="position:relative;">
+    <button class="nbtn" onclick="showHome()">HOME</button>
+    <span class="det-title-center" id="det-label">—</span>
+    <button class="nbtn" onclick="showInfo()">INFO</button>
+  </div>
+  <div class="det-game-title" id="det-name-top">—</div>
+  <div class="det-canvas">
+    <button class="det-arrow left" onclick="prevGame()">‹</button>
+    <div class="det-art-wrap" id="det-art"></div>
+    <button class="det-arrow right" onclick="nextGame()">›</button>
+  </div>
+  <div class="det-bottombar">
+    <div class="dbar-group">
+      <span class="dbar-label">YEAR</span>
+      <span class="dbar-val" id="det-year">—</span>
+    </div>
+    <div class="dbar-group">
+      <span class="dbar-label">CONSOLA</span>
+      <span class="dbar-val" id="det-console">—</span>
+    </div>
+    <div class="dbar-group">
+      <span class="dbar-label">REGION</span>
+      <div class="cond-group" id="region-group">
+        <button class="cond-btn" onclick="setRegion('USA')">USA</button>
+        <button class="cond-btn" onclick="setRegion('JAPAN')">JAPAN</button>
+        <button class="cond-btn" onclick="setRegion('EUROPE')">EUROPE</button>
+      </div>
+    </div>
+    <div class="dbar-sep"></div>
+    <span class="dbar-label" style="border-radius:3px;">CONDICIÓN</span>
+    <div class="cond-group" id="cond-group">
+      <button class="cond-btn" onclick="setCond('complete')">COMPLETE</button>
+      <button class="cond-btn" onclick="setCond('complete+')">COMPLETE+</button>
+      <button class="cond-btn" onclick="setCond('loose')">LOOSE</button>
+      <button class="cond-btn" onclick="setCond('sealed')">SEALED</button>
+      <button class="cond-btn" onclick="setCond('boxed')">BOXED</button>
+    </div>
+    <div class="dbar-sep"></div>
+    <div class="dbar-actions">
+      <button class="dbar-act" onclick="editGame()">EDITAR</button>
+      <button class="dbar-act save" onclick="saveAndBack()">GUARDAR</button>
+      <button class="dbar-act del" onclick="deleteGame()">ELIMINAR</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL INFO -->
+<div class="modal-overlay" id="info-overlay" onclick="closeInfo(event)">
+  <div class="info-modal" id="info-modal">
+    <div class="info-modal-header">
+      <span class="info-modal-title">ACERCA DE MI COLECCIÓN</span>
+      <button class="info-close" onclick="document.getElementById('info-overlay').classList.remove('open')">✕</button>
+    </div>
+    <div class="info-modal-body" id="info-body"></div>
+  </div>
+</div>
+
+<!-- MODAL AGREGAR/EDITAR -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <div class="modal-title" id="modal-title">AGREGAR JUEGO</div>
+
+    <!-- Upload foto -->
+    <div style="font-size:7px;color:var(--muted);letter-spacing:.12em;margin-bottom:-6px;">FOTO / PORTADA</div>
+    <div class="photo-upload-area" id="photo-upload-area">
+      <input type="file" id="f-photo" accept="image/*" onchange="handlePhotoUpload(event)"/>
+      <div class="photo-placeholder" id="photo-placeholder">
+        <div class="photo-placeholder-icon">⊞</div>
+        <div class="photo-placeholder-text">SUBIR IMAGEN</div>
+        <div class="photo-placeholder-sub">JPG, PNG, WEBP</div>
+      </div>
+      <img id="photo-preview" class="photo-preview" alt="preview"/>
+      <button class="photo-clear" id="photo-clear" onclick="clearPhoto(event)">✕ QUITAR</button>
+    </div>
+
+    <input class="finput" id="f-name" placeholder="Nombre del juego"/>
+    <select class="finput" id="f-console">
+      <option value="GB">Game Boy</option>
+      <option value="NES">NES / Famicom</option>
+      <option value="SNES">Super Nintendo</option>
+      <option value="DREAMCAST">Sega Dreamcast</option>
+      <option value="GENESIS">Sega Genesis</option>
+      <option value="N64">Nintendo 64</option>
+      <option value="GCN">Nintendo GameCube</option>
+    </select>
+    <input class="finput" id="f-genre" placeholder="Género (ej: Plataforma)"/>
+    <input class="finput" id="f-year" placeholder="Año (ej: 1996)"/>
+    <input class="finput" id="f-region" placeholder="Región (ej: JPN / USA)"/>
+    <div class="modal-btns">
+      <button class="nbtn" onclick="closeModal()">CANCELAR</button>
+      <button class="nbtn act" onclick="saveModal()">GUARDAR</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const CONSOLES = ['GB','NES','SNES','DREAMCAST','GENESIS','N64','GCN'];
+const CONSOLE_LABELS = {
+  GB:'GAME BOY', NES:'NES / FAMICOM', SNES:'SUPER NINTENDO',
+  DREAMCAST:'SEGA DREAMCAST', GENESIS:'SEGA GENESIS',
+  N64:'NINTENDO 64', GCN:'NINTENDO GAMECUBE'
+};
+const PALETTES = {
+  GB:       { bg:'#0d1a00', fg:'#8bac0f', acc:'#9bbc0f' },
+  NES:      { bg:'#1a0000', fg:'#ff6b6b', acc:'#ff9999' },
+  SNES:     { bg:'#0d0a1a', fg:'#c8f542', acc:'#9b7fe8' },
+  DREAMCAST:{ bg:'#000a18', fg:'#ff6e00', acc:'#00aaff' },
+  GENESIS:  { bg:'#000d1a', fg:'#00cfcf', acc:'#0088ff' },
+  N64:      { bg:'#0a1200', fg:'#ffd600', acc:'#ff4444' },
+  GCN:      { bg:'#15000a', fg:'#c084fc', acc:'#7c3aed' }
+};
+
+function makeArt(name, con, photo) {
+  if (photo) {
+    return `<img src="${photo}" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:0;" alt="${name}"/>`;
+  }
+  const p = PALETTES[con] || { bg:'#111', fg:'#aaa', acc:'#666' };
+  const letters = name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  const n = name.length;
+  let shapes = '';
+  if (n % 3 === 0) {
+    shapes = `<circle cx="50" cy="48" r="28" fill="${p.fg}" opacity="0.08"/>
+      <circle cx="50" cy="48" r="18" fill="${p.fg}" opacity="0.1"/>
+      <circle cx="50" cy="48" r="9" fill="${p.fg}" opacity="0.15"/>`;
+  } else if (n % 3 === 1) {
+    shapes = `<rect x="20" y="22" width="60" height="46" rx="4" fill="${p.fg}" opacity="0.06"/>
+      <rect x="28" y="29" width="44" height="32" rx="2" fill="${p.fg}" opacity="0.08"/>`;
+  } else {
+    shapes = `<polygon points="50,16 78,62 22,62" fill="${p.fg}" opacity="0.08"/>
+      <polygon points="50,28 66,54 34,54" fill="${p.fg}" opacity="0.1"/>`;
+  }
+  return `<svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;display:block;">
+    <rect width="100" height="120" fill="${p.bg}"/>
+    ${shapes}
+    <text x="50" y="56" text-anchor="middle" dominant-baseline="middle"
+      font-family="monospace" font-size="26" font-weight="700"
+      fill="${p.fg}" opacity="0.9">${letters}</text>
+    <text x="50" y="108" text-anchor="middle"
+      font-family="monospace" font-size="6" fill="${p.fg}" opacity="0.4"
+      letter-spacing="2">${con}</text>
+  </svg>`;
+}
+
+// Datos iniciales
+let games = [
+  {id:1, name:'Super Mario Bros',    console:'NES',      genre:'Plataforma', year:'1985', region:'JPN/USA', have:true,  done:true},
+  {id:2, name:'Mega Man 2',          console:'NES',      genre:'Acción',     year:'1988', region:'JPN/USA', have:true,  done:false},
+  {id:3, name:'Contra',              console:'NES',      genre:'Shooter',    year:'1987', region:'JPN/USA', have:false, done:false},
+  {id:4, name:'Castlevania',         console:'NES',      genre:'Aventura',   year:'1986', region:'JPN/USA', have:true,  done:false},
+  {id:5, name:'Super Mario World',   console:'SNES',     genre:'Plataforma', year:'1990', region:'GLOBAL',  have:true,  done:true},
+  {id:6, name:'Donkey Kong Country', console:'SNES',     genre:'Plataforma', year:'1994', region:'GLOBAL',  have:true,  done:false},
+  {id:7, name:'F-Zero',              console:'SNES',     genre:'Carreras',   year:'1990', region:'JPN/USA', have:false, done:false},
+  {id:8, name:'Chrono Trigger',      console:'SNES',     genre:'RPG',        year:'1995', region:'JPN/USA', have:true,  done:true},
+  {id:9, name:'Sonic the Hedgehog',  console:'GENESIS',  genre:'Plataforma', year:'1991', region:'USA/EUR', have:true,  done:true},
+  {id:10,name:'Streets of Rage 2',   console:'GENESIS',  genre:'Beat em up', year:'1992', region:'USA/EUR', have:true,  done:false},
+  {id:11,name:'Mortal Kombat II',    console:'GENESIS',  genre:'Pelea',      year:'1993', region:'USA/EUR', have:false, done:false},
+  {id:12,name:'Super Mario 64',      console:'N64',      genre:'Plataforma', year:'1996', region:'GLOBAL',  have:true,  done:false},
+  {id:13,name:'GoldenEye 007',       console:'N64',      genre:'FPS',        year:'1997', region:'GLOBAL',  have:false, done:false},
+  {id:14,name:'The Legend of Zelda OOT',console:'N64',   genre:'Aventura',   year:'1998', region:'GLOBAL',  have:true,  done:true},
+  {id:15,name:'Sonic Adventure',     console:'DREAMCAST',genre:'Plataforma', year:'1998', region:'JPN',     have:true,  done:false},
+  {id:16,name:'Crazy Taxi',          console:'DREAMCAST',genre:'Carreras',   year:'1999', region:'GLOBAL',  have:false, done:false},
+  {id:17,name:'Shenmue',             console:'DREAMCAST',genre:'Aventura',   year:'1999', region:'JPN',     have:true,  done:false},
+];
+let nextId = 20;
+let currentIdx = 0;
+let currentGameId = null;
+let editingId = null;
+let currentPhotoBase64 = null;
+
+// Foto upload
+function handlePhotoUpload(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    currentPhotoBase64 = ev.target.result;
+    document.getElementById('photo-preview').src = currentPhotoBase64;
+    document.getElementById('photo-preview').style.display = 'block';
+    document.getElementById('photo-placeholder').style.display = 'none';
+    document.getElementById('photo-clear').style.display = 'block';
+  };
+  reader.readAsDataURL(file);
+}
+function clearPhoto(e) {
+  e.stopPropagation();
+  currentPhotoBase64 = null;
+  document.getElementById('f-photo').value = '';
+  document.getElementById('photo-preview').style.display = 'none';
+  document.getElementById('photo-preview').src = '';
+  document.getElementById('photo-placeholder').style.display = 'flex';
+  document.getElementById('photo-clear').style.display = 'none';
+}
+
+// Guardar en localStorage
+function saveData() { localStorage.setItem('retrovault', JSON.stringify(games)); }
+function loadData() {
+  const d = localStorage.getItem('retrovault');
+  if (d) games = JSON.parse(d);
+}
+
+function renderStats() {
+  const total = games.length;
+  const have = games.filter(g=>g.have).length;
+  const done = games.filter(g=>g.done).length;
+  document.getElementById('stats-bar').innerHTML = `
+    <div class="stat"><span class="stat-n">${total}</span><span class="stat-l">TOTAL</span></div>
+    <div class="stat"><span class="stat-n">${have}</span><span class="stat-l">TENGO</span></div>
+    <div class="stat"><span class="stat-n">${total - have}</span><span class="stat-l">FALTAN</span></div>
+    <div class="stat"><span class="stat-n">${done}</span><span class="stat-l">COMPLETADOS</span></div>
+    <div class="stat"><span class="stat-n">${Math.round(have/total*100)||0}%</span><span class="stat-l">COMPLETITUD</span></div>
+  `;
+}
+
+let activeFilter = null;
+
+function toggleDropdown() {
+  const menu = document.getElementById('console-dropdown');
+  menu.classList.toggle('open');
+}
+
+function filterConsole(con) {
+  activeFilter = con;
+  document.getElementById('console-dropdown').classList.remove('open');
+  // marcar activo en dropdown
+  document.querySelectorAll('.dropdown-item').forEach(el => el.classList.remove('active'));
+  const target = con ? document.getElementById('di-' + con) : document.getElementById('di-ALL');
+  if (target) target.classList.add('active');
+  // botón COLECCIÓN act solo si no hay filtro
+  document.querySelector('.nbtn.act') && document.querySelector('.nbtn.act').classList.remove('act');
+  renderHome();
+}
+
+// cerrar dropdown al click fuera
+document.addEventListener('click', e => {
+  const wrap = document.querySelector('.dropdown-wrap');
+  if (wrap && !wrap.contains(e.target)) {
+    document.getElementById('console-dropdown').classList.remove('open');
+  }
+});
+
+function renderHome() {
+  const sec = document.getElementById('sections');
+  sec.innerHTML = '';
+  const consolesToShow = activeFilter ? [activeFilter] : CONSOLES;
+  consolesToShow.forEach(con => {
+    const list = games.filter(g => g.console === con);
+    if (!list.length) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'console-section';
+    wrap.innerHTML = `<div class="console-label">${CONSOLE_LABELS[con]}</div><div class="grid" id="grid-${con}"></div>`;
+    sec.appendChild(wrap);
+    const grid = wrap.querySelector(`#grid-${con}`);
+    list.forEach(g => {
+      const c = document.createElement('div');
+      c.className = 'card';
+      c.innerHTML = `
+        ${g.done ? '<div class="done-dot" title="Completado"></div>' : ''}
+        <div class="card-art">${makeArt(g.name, g.console, g.photo)}</div>
+        <div class="card-meta">
+          <span class="card-id">G ${String(g.id).padStart(3,'0')}</span>
+          <span class="card-name">${g.name}</span>
+        </div>`;
+      c.onclick = () => openDetail(g.id);
+      grid.appendChild(c);
+    });
+    const addC = document.createElement('div');
+    addC.className = 'add-card';
+    addC.innerHTML = '<span>+</span><small>AGREGAR</small>';
+    addC.onclick = () => openModal(con);
+    grid.appendChild(addC);
+  });
+  renderStats();
+}
+
+function openDetail(id) {
+  const g = games.find(x => x.id === id);
+  if (!g) return;
+  currentGameId = id;
+  currentIdx = games.indexOf(g);
+  document.getElementById('home').style.display = 'none';
+  document.querySelector('nav').style.display = 'none';
+  document.getElementById('detail').style.display = 'flex';
+  fillDetail(g);
+}
+
+function fillDetail(g) {
+  document.getElementById('det-label').textContent = `G ${String(g.id).padStart(3,'0')}`;
+  document.getElementById('det-name-top').textContent = g.name;
+  document.getElementById('det-console').textContent = CONSOLE_LABELS[g.console] || g.console;
+  document.getElementById('det-year').textContent = g.year || '—';
+  document.querySelectorAll('#region-group .cond-btn').forEach(b => {
+    b.classList.toggle('active', b.textContent === (g.region || ''));
+  });
+  const artWrap = document.getElementById('det-art');
+  artWrap.innerHTML = makeArt(g.name, g.console, g.photo);
+  if (g.photo) {
+    const img = artWrap.querySelector('img');
+    if (img) { img.style.objectFit = 'cover'; img.style.borderRadius = '0'; }
+  }
+  const cond = g.condition || null;
+  document.querySelectorAll('.cond-btn').forEach(b => {
+    b.classList.toggle('active', b.getAttribute('onclick').includes(`'${cond}'`));
+  });
+  currentGameId = g.id;
+}
+
+function setRegion(val) {
+  const g = games.find(x => x.id === currentGameId);
+  if (!g) return;
+  g.region = (g.region === val) ? null : val;
+  document.querySelectorAll('#region-group .cond-btn').forEach(b => {
+    b.classList.toggle('active', b.textContent === g.region);
+  });
+  saveData();
+}
+
+function setCond(val) {
+  const g = games.find(x => x.id === currentGameId);
+  if (!g) return;
+  g.condition = (g.condition === val) ? null : val;
+  const cond = g.condition || null;
+  document.querySelectorAll('.cond-btn').forEach(b => {
+    b.classList.toggle('active', b.getAttribute('onclick').includes(`'${cond}'`));
+  });
+  saveData();
+}
+
+function toggleHave() {
+  const g = games.find(x => x.id === currentGameId);
+  if (g) { g.have = !g.have; saveData(); }
+}
+function toggleDone() {
+  const g = games.find(x => x.id === currentGameId);
+  if (g) { g.done = !g.done; saveData(); }
+}
+function saveAndBack() { saveData(); renderHome(); showHome(); }
+function editGame() {
+  const g = games.find(x => x.id === currentGameId);
+  if (!g) return;
+  editingId = g.id;
+  currentPhotoBase64 = g.photo || null;
+  document.getElementById('modal-title').textContent = 'EDITAR JUEGO';
+  document.getElementById('f-name').value = g.name;
+  document.getElementById('f-console').value = g.console;
+  document.getElementById('f-genre').value = g.genre;
+  document.getElementById('f-year').value = g.year;
+  document.getElementById('f-region').value = g.region;
+  document.getElementById('f-photo').value = '';
+  if (g.photo) {
+    document.getElementById('photo-preview').src = g.photo;
+    document.getElementById('photo-preview').style.display = 'block';
+    document.getElementById('photo-placeholder').style.display = 'none';
+    document.getElementById('photo-clear').style.display = 'block';
+  } else {
+    document.getElementById('photo-preview').style.display = 'none';
+    document.getElementById('photo-preview').src = '';
+    document.getElementById('photo-placeholder').style.display = 'flex';
+    document.getElementById('photo-clear').style.display = 'none';
+  }
+  document.getElementById('modal-overlay').classList.add('open');
+}
+function deleteGame() {
+  if (confirm('¿Eliminar "' + games.find(x=>x.id===currentGameId)?.name + '"?')) {
+    games = games.filter(x => x.id !== currentGameId);
+    saveData(); renderHome(); showHome();
+  }
+}
+function prevGame() {
+  if (currentIdx > 0) { currentIdx--; fillDetail(games[currentIdx]); }
+}
+function nextGame() {
+  if (currentIdx < games.length - 1) { currentIdx++; fillDetail(games[currentIdx]); }
+}
+function showHome() {
+  document.getElementById('detail').style.display = 'none';
+  document.querySelector('nav').style.display = 'flex';
+  document.getElementById('home').style.display = 'block';
+  renderHome();
+}
+function showInfo() {
+  const total = games.length;
+  const have = games.filter(g=>g.have).length;
+  const missing = total - have;
+  const done = games.filter(g=>g.done).length;
+  const pct = Math.round(have/total*100)||0;
+
+  const consoleLines = CONSOLES.map(c => {
+    const list = games.filter(g=>g.console===c);
+    if (!list.length) return '';
+    const h = list.filter(g=>g.have).length;
+    const d = list.filter(g=>g.done).length;
+    return `${CONSOLE_LABELS[c]}: ${h} tengo, ${list.length - h} me faltan, ${d} completados.`;
+  }).filter(Boolean).join('<br>');
+
+  document.getElementById('info-body').innerHTML = `
+    <div class="info-paragraph">
+      Retro Vault es mi colección personal de videojuegos retro. Un registro de los títulos que tengo, los que me faltan y el estado de cada uno.
+    </div>
+    <div class="info-paragraph">
+      La colección cuenta con ${total} juegos en total, distribuidos entre NES / Famicom, Super Nintendo, Sega Genesis, Nintendo 64 y Dreamcast. Tengo ${have} en mi poder, me faltan ${missing} y completé ${done} — un ${pct}% de completitud.
+    </div>
+    <div class="info-paragraph">
+      ${consoleLines}
+    </div>
+    <div class="info-paragraph">
+      Cada juego puede marcarse con su condición: Complete, Complete+, Loose, Sealed o Boxed. Podés agregar nuevos títulos con el botón + Agregar Juego y subir una foto de portada desde el formulario.
+    </div>
+    <div class="info-paragraph">
+      El texto que estás leyendo es de ejemplo. Podés pedirme que lo reemplace con la descripción que quieras.
+    </div>
+  `;
+  document.getElementById('info-overlay').classList.add('open');
+}
+function closeInfo(e) {
+  if (e.target === document.getElementById('info-overlay'))
+    document.getElementById('info-overlay').classList.remove('open');
+}
+
+function openModal(consolePref) {
+  editingId = null;
+  currentPhotoBase64 = null;
+  document.getElementById('modal-title').textContent = 'AGREGAR JUEGO';
+  document.getElementById('f-name').value = '';
+  document.getElementById('f-console').value = consolePref || 'NES';
+  document.getElementById('f-genre').value = '';
+  document.getElementById('f-year').value = '';
+  document.getElementById('f-region').value = '';
+  document.getElementById('f-photo').value = '';
+  document.getElementById('photo-preview').style.display = 'none';
+  document.getElementById('photo-preview').src = '';
+  document.getElementById('photo-placeholder').style.display = 'flex';
+  document.getElementById('photo-clear').style.display = 'none';
+  document.getElementById('modal-overlay').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+  editingId = null;
+  currentPhotoBase64 = null;
+}
+function saveModal() {
+  const name = document.getElementById('f-name').value.trim();
+  if (!name) { alert('El nombre es obligatorio'); return; }
+  if (editingId) {
+    const g = games.find(x => x.id === editingId);
+    if (g) {
+      g.name = name;
+      g.console = document.getElementById('f-console').value;
+      g.genre = document.getElementById('f-genre').value || '—';
+      g.year = document.getElementById('f-year').value || '—';
+      g.region = document.getElementById('f-region').value || '—';
+      if (currentPhotoBase64 !== undefined) g.photo = currentPhotoBase64;
+    }
+    const saved = editingId;
+    closeModal();
+    fillDetail(games.find(x=>x.id===saved));
+  } else {
+    const g = {
+      id: nextId++,
+      name,
+      console: document.getElementById('f-console').value,
+      genre: document.getElementById('f-genre').value || '—',
+      year: document.getElementById('f-year').value || '—',
+      region: document.getElementById('f-region').value || '—',
+      photo: currentPhotoBase64 || null,
+      have: true, done: false
+    };
+    games.push(g);
+    closeModal();
+    renderHome();
+  }
+  saveData();
+}
+
+// Cerrar modal con ESC
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    closeModal();
+    document.getElementById('info-overlay').classList.remove('open');
+  }
+  if (e.key === 'ArrowLeft' && document.getElementById('detail').style.display === 'flex') prevGame();
+  if (e.key === 'ArrowRight' && document.getElementById('detail').style.display === 'flex') nextGame();
+});
+
+loadData();
+renderHome();
+</script>
+</body>
+</html>
